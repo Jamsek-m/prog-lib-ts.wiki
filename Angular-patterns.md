@@ -35,19 +35,19 @@ export function routeQueryParam<T = string>(paramName: string, route: ActivatedR
 
 ```typescript
 export function mapHttpError(err: HttpErrorResponse) {
-    if (err.status === 400) {
+    if (err.status === HttpStatus.BAD_REQUEST) {
         return throwError(() => new BadRequestError(err.message, err))
-    } else if (err.status === 401) {
+    } else if (err.status === HttpStatus.UNAUTHORIZED) {
         return throwError(() => new UnauthorizedError(err.message, err))
-    } else if (err.status === 403) {
+    } else if (err.status === HttpStatus.FORBIDDEN) {
         return throwError(() => new ForbiddenError(err.message, err))
-    } else if (err.status === 404) {
+    } else if (err.status === HttpStatus.NOT_FOUND) {
         return throwError(() => new NotFoundError(err.message, err))
-    } else if (err.status === 409) {
+    } else if (err.status === HttpStatus.CONFLICT) {
         return throwError(() => new ConflictError(err.message, err))
-    } else if (err.status === 422) {
+    } else if (err.status === HttpStatus.VALIDATION_FAILED) {
         return throwError(() => new ValidationError(err.message, err))
-    } else if (err.status === 500) {
+    } else if (err.status === HttpStatus.INTERNAL_SERVER_ERROR) {
         return throwError(() => new InternalServerError(err.message, err))
     }
     return throwError(() => new UnknownError(err.message, err));
@@ -62,4 +62,31 @@ export function catchHttpError() {
 }
 ```
 
+## Mapping HTTP response to EntityList
+```typescript
+export function toEntityList<T>() {
+    return function (source: Observable<HttpResponse<T[]>>): Observable<EntityList<T>> {
+        return source.pipe(
+            map((res: HttpResponse<T[]>) => {
+                if (res.body !== null) {
+                    let totalCount = res.body.length;
+                    if (res.headers.has(HttpHeader.X_TOTAL_COUNT)) {
+                        totalCount = parseInt(res.headers.get(HttpHeader.X_TOTAL_COUNT), 10);
+                    }
+                    let limit = undefined;
+                    if (res.headers.has(HttpHeader.X_LIMIT)) {
+                        limit = parseInt(res.headers.get(HttpHeader.X_LIMIT), 10);
+                    }
+                    let offset = undefined;
+                    if (res.headers.has(HttpHeader.X_OFFSET)) {
+                        offset = parseInt(res.headers.get(HttpHeader.X_OFFSET), 10);
+                    }
+                    return EntityList.of(res.body, totalCount, limit, offset);
+                }
+                throw TypeError("Response body is empty! Unable to map to EntityList.");
+            }),
+        );
+    }
+}
+```
 
