@@ -71,15 +71,16 @@ export function toEntityList<T>() {
                 if (res.body !== null) {
                     let totalCount = res.body.length;
                     if (res.headers.has(HttpHeader.X_TOTAL_COUNT)) {
-                        totalCount = parseInt(res.headers.get(HttpHeader.X_TOTAL_COUNT), 10);
+                        // Asserting header is not null is ok, because we check for its presence beforehand.
+                        totalCount = parseInt(res.headers.get(HttpHeader.X_TOTAL_COUNT)!, 10);
                     }
                     let limit = undefined;
                     if (res.headers.has(HttpHeader.X_LIMIT)) {
-                        limit = parseInt(res.headers.get(HttpHeader.X_LIMIT), 10);
+                        limit = parseInt(res.headers.get(HttpHeader.X_LIMIT)!, 10);
                     }
                     let offset = undefined;
                     if (res.headers.has(HttpHeader.X_OFFSET)) {
-                        offset = parseInt(res.headers.get(HttpHeader.X_OFFSET), 10);
+                        offset = parseInt(res.headers.get(HttpHeader.X_OFFSET)!, 10);
                     }
                     return EntityList.of(res.body, totalCount, limit, offset);
                 }
